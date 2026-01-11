@@ -1,0 +1,25 @@
+import { NextConfig } from 'next';
+
+interface MowseNextPluginOptions {
+    /**
+     * Whether to enable the plugin
+     * @default true in development, false in production
+     */
+    enabled?: boolean;
+}
+/**
+ * Wrap your Next.js config with this function to enable Mowse
+ *
+ * @example
+ * ```js
+ * // next.config.js
+ * const { withMowse } = require('@mowse/next-plugin');
+ *
+ * module.exports = withMowse({
+ *   // your Next.js config
+ * });
+ * ```
+ */
+declare function withMowse(nextConfig?: NextConfig, options?: MowseNextPluginOptions): NextConfig;
+
+export { type MowseNextPluginOptions, withMowse as default, withMowse };

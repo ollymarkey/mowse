@@ -1,0 +1,23 @@
+{
+  "name": "mowse",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "examples/*"
+  ],
+  "scripts": {
+    "build": "bun run --filter '*' build",
+    "dev": "bun run --filter '*' dev",
+    "clean": "rm -rf packages/*/dist",
+    "dev:test": "bun run --filter 'mowse-example-vite' dev",
+    "dev:server": "bun run --filter '@mowse/server' dev",
+    "test": "bun run build && bun run --filter 'mowse-example-vite' dev"
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "typescript": "^5.0.0",
+    "tsup": "^8.0.0"
+  }
+}
