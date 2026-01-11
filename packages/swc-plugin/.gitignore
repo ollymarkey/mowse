@@ -1,0 +1,7 @@
+# Rust build artifacts (keep only the WASM binary)
+/target/*
+!/target/wasm32-unknown-unknown/
+/target/wasm32-unknown-unknown/*
+!/target/wasm32-unknown-unknown/release/
+/target/wasm32-unknown-unknown/release/*
+!/target/wasm32-unknown-unknown/release/mowse_swc_plugin.wasm

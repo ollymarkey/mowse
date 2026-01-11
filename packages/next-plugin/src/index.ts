@@ -1,4 +1,5 @@
 import type { NextConfig } from 'next';
+import path from 'path';
 
 export interface MowseNextPluginOptions {
   /**
@@ -6,6 +7,41 @@ export interface MowseNextPluginOptions {
    * @default true in development, false in production
    */
   enabled?: boolean;
+
+  /**
+   * Use absolute file paths in source location attributes
+   * @default true
+   */
+  absolutePaths?: boolean;
+}
+
+/**
+ * Resolve the path to the SWC plugin WASM file
+ */
+function getPluginPath(): string {
+  // Try multiple resolution strategies
+  const possiblePaths = [
+    // From node_modules (when installed as a package)
+    path.resolve(process.cwd(), 'node_modules/@mowse/swc-plugin/target/wasm32-unknown-unknown/release/mowse_swc_plugin.wasm'),
+    // From linked package (development/monorepo)
+    path.resolve(__dirname, '../../swc-plugin/target/wasm32-unknown-unknown/release/mowse_swc_plugin.wasm'),
+    // Relative to next-plugin dist
+    path.resolve(__dirname, '../../../swc-plugin/target/wasm32-unknown-unknown/release/mowse_swc_plugin.wasm'),
+  ];
+
+  // Try to find the file
+  for (const p of possiblePaths) {
+    try {
+      require('fs').accessSync(p);
+      return p;
+    } catch {
+      // Continue to next path
+    }
+  }
+
+  // If we can't find it, return the first path and let Next.js report the error
+  console.warn('[mowse] Could not find SWC plugin at any of the expected paths:', possiblePaths);
+  return possiblePaths[0];
 }
 
 /**
@@ -25,72 +61,24 @@ export function withMowse(
   nextConfig: NextConfig = {},
   options: MowseNextPluginOptions = {}
 ): NextConfig {
-  const { enabled = process.env.NODE_ENV === 'development' } = options;
+  const { enabled = process.env.NODE_ENV === 'development', absolutePaths = true } = options;
 
   if (!enabled) {
     return nextConfig;
   }
 
+  const pluginPath = getPluginPath();
+
   return {
     ...nextConfig,
 
-    // Use Next.js's built-in babel configuration
     experimental: {
       ...nextConfig.experimental,
-    },
-
-    webpack(config, context) {
-      // Only modify in development
-      if (context.dev) {
-        // Find and modify Next.js's existing babel-loader rules
-        const rules = config.module.rules;
-
-        for (const rule of rules) {
-          if (!rule || typeof rule !== 'object') continue;
-
-          // Next.js nests rules in oneOf
-          if (rule.oneOf) {
-            for (const oneOfRule of rule.oneOf) {
-              if (!oneOfRule || typeof oneOfRule !== 'object') continue;
-
-              // Find rules that use next-swc-loader or babel-loader
-              if (oneOfRule.use) {
-                const uses = Array.isArray(oneOfRule.use) ? oneOfRule.use : [oneOfRule.use];
-
-                for (const use of uses) {
-                  if (!use || typeof use !== 'object') continue;
-
-                  // Check if this is a babel-loader or next-swc-loader
-                  const loaderName = typeof use.loader === 'string' ? use.loader : '';
-
-                  if (loaderName.includes('babel-loader') || loaderName.includes('next-swc-loader')) {
-                    // Add our plugin to the loader options
-                    if (!use.options) use.options = {};
-                    if (!use.options.plugins) use.options.plugins = [];
-
-                    // Add mowse babel plugin if not already present
-                    const hasPlugin = use.options.plugins.some((p: unknown) =>
-                      (typeof p === 'string' && p.includes('mowse')) ||
-                      (Array.isArray(p) && typeof p[0] === 'string' && p[0].includes('mowse'))
-                    );
-
-                    if (!hasPlugin) {
-                      use.options.plugins.push('@mowse/babel-plugin');
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-
-      // Call the original webpack function if it exists
-      if (typeof nextConfig.webpack === 'function') {
-        return nextConfig.webpack(config, context);
-      }
-
-      return config;
+      // Add SWC plugin for source location injection
+      swcPlugins: [
+        [pluginPath, { absolutePaths }] as [string, Record<string, unknown>],
+        ...(nextConfig.experimental?.swcPlugins ?? []),
+      ],
     },
   };
 }

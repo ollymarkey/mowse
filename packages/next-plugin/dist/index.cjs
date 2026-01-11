@@ -1,7 +1,9 @@
 "use strict";
+var __create = Object.create;
 var __defProp = Object.defineProperty;
 var __getOwnPropDesc = Object.getOwnPropertyDescriptor;
 var __getOwnPropNames = Object.getOwnPropertyNames;
+var __getProtoOf = Object.getPrototypeOf;
 var __hasOwnProp = Object.prototype.hasOwnProperty;
 var __export = (target, all) => {
   for (var name in all)
@@ -15,6 +17,14 @@ var __copyProps = (to, from, except, desc) => {
   }
   return to;
 };
+var __toESM = (mod, isNodeMode, target) => (target = mod != null ? __create(__getProtoOf(mod)) : {}, __copyProps(
+  // If the importer is in node compatibility mode or this is not an ESM
+  // file that has been converted to a CommonJS file using a Babel-
+  // compatible transform (i.e. "__esModule" has not been set), then set
+  // "default" to the CommonJS "module.exports" for node compatibility.
+  isNodeMode || !mod || !mod.__esModule ? __defProp(target, "default", { value: mod, enumerable: true }) : target,
+  mod
+));
 var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: true }), mod);
 
 // src/index.ts
@@ -24,50 +34,41 @@ __export(index_exports, {
   withMowse: () => withMowse
 });
 module.exports = __toCommonJS(index_exports);
+var import_path = __toESM(require("path"), 1);
+function getPluginPath() {
+  const possiblePaths = [
+    // From node_modules (when installed as a package)
+    import_path.default.resolve(process.cwd(), "node_modules/@mowse/swc-plugin/target/wasm32-unknown-unknown/release/mowse_swc_plugin.wasm"),
+    // From linked package (development/monorepo)
+    import_path.default.resolve(__dirname, "../../swc-plugin/target/wasm32-unknown-unknown/release/mowse_swc_plugin.wasm"),
+    // Relative to next-plugin dist
+    import_path.default.resolve(__dirname, "../../../swc-plugin/target/wasm32-unknown-unknown/release/mowse_swc_plugin.wasm")
+  ];
+  for (const p of possiblePaths) {
+    try {
+      require("fs").accessSync(p);
+      return p;
+    } catch {
+    }
+  }
+  console.warn("[mowse] Could not find SWC plugin at any of the expected paths:", possiblePaths);
+  return possiblePaths[0];
+}
 function withMowse(nextConfig = {}, options = {}) {
-  const { enabled = process.env.NODE_ENV === "development" } = options;
+  const { enabled = process.env.NODE_ENV === "development", absolutePaths = true } = options;
   if (!enabled) {
     return nextConfig;
   }
+  const pluginPath = getPluginPath();
   return {
     ...nextConfig,
-    // Use Next.js's built-in babel configuration
     experimental: {
-      ...nextConfig.experimental
-    },
-    webpack(config, context) {
-      if (context.dev) {
-        const rules = config.module.rules;
-        for (const rule of rules) {
-          if (!rule || typeof rule !== "object") continue;
-          if (rule.oneOf) {
-            for (const oneOfRule of rule.oneOf) {
-              if (!oneOfRule || typeof oneOfRule !== "object") continue;
-              if (oneOfRule.use) {
-                const uses = Array.isArray(oneOfRule.use) ? oneOfRule.use : [oneOfRule.use];
-                for (const use of uses) {
-                  if (!use || typeof use !== "object") continue;
-                  const loaderName = typeof use.loader === "string" ? use.loader : "";
-                  if (loaderName.includes("babel-loader") || loaderName.includes("next-swc-loader")) {
-                    if (!use.options) use.options = {};
-                    if (!use.options.plugins) use.options.plugins = [];
-                    const hasPlugin = use.options.plugins.some(
-                      (p) => typeof p === "string" && p.includes("mowse") || Array.isArray(p) && typeof p[0] === "string" && p[0].includes("mowse")
-                    );
-                    if (!hasPlugin) {
-                      use.options.plugins.push("@mowse/babel-plugin");
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-      if (typeof nextConfig.webpack === "function") {
-        return nextConfig.webpack(config, context);
-      }
-      return config;
+      ...nextConfig.experimental,
+      // Add SWC plugin for source location injection
+      swcPlugins: [
+        [pluginPath, { absolutePaths }],
+        ...nextConfig.experimental?.swcPlugins ?? []
+      ]
     }
   };
 }

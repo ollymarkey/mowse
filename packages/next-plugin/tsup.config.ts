@@ -9,8 +9,11 @@ export default defineConfig({
     'react-dom',
     'react/jsx-runtime',
     'next',
+    'path',
+    'fs',
     '@mowse/overlay',
     '@mowse/shared',
+    '@mowse/swc-plugin',
   ],
   // Don't bundle dependencies - let the consuming app handle them
   noExternal: [],

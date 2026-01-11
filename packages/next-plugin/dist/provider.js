@@ -1,4 +1,5 @@
 "use client";
+import "./chunk-3RG5ZIWI.js";
 
 // src/provider.tsx
 import { useEffect, useState } from "react";

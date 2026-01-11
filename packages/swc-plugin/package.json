@@ -1,0 +1,22 @@
+{
+  "name": "@mowse/swc-plugin",
+  "version": "0.1.0",
+  "description": "SWC plugin that injects source location attributes into JSX elements for Mowse visual editor",
+  "license": "MIT",
+  "main": "./target/wasm32-unknown-unknown/release/mowse_swc_plugin.wasm",
+  "files": [
+    "target/wasm32-unknown-unknown/release/mowse_swc_plugin.wasm"
+  ],
+  "scripts": {
+    "build": "cargo build --target wasm32-unknown-unknown --release",
+    "prepublishOnly": "npm run build"
+  },
+  "keywords": [
+    "swc",
+    "plugin",
+    "jsx",
+    "react",
+    "mowse",
+    "visual-editor"
+  ]
+}

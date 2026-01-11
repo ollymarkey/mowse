@@ -20,12 +20,12 @@
     "dev": "tsup --watch"
   },
   "dependencies": {
-    "@mowse/babel-plugin": "workspace:*",
-    "@mowse/overlay": "workspace:*"
+    "@mowse/overlay": "workspace:*",
+    "@mowse/swc-plugin": "workspace:*"
   },
   "peerDependencies": {
-    "next": "^13.0.0 || ^14.0.0 || ^15.0.0",
-    "react": "^18.0.0"
+    "next": "^13.0.0 || ^14.0.0 || ^15.0.0 || ^16.0.0",
+    "react": "^18.0.0 || ^19.0.0"
   },
   "devDependencies": {
     "@types/react": "^18.2.0",

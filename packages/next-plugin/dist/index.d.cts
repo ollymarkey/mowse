@@ -6,6 +6,11 @@ interface MowseNextPluginOptions {
      * @default true in development, false in production
      */
     enabled?: boolean;
+    /**
+     * Use absolute file paths in source location attributes
+     * @default true
+     */
+    absolutePaths?: boolean;
 }
 /**
  * Wrap your Next.js config with this function to enable Mowse
