@@ -1,4 +1,7 @@
 import { NextConfig } from 'next';
+export { default as MowseProvider } from './provider.js';
+import 'react/jsx-runtime';
+import 'react';
 
 interface MowseNextPluginOptions {
     /**

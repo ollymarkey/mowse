@@ -1,6 +1,7 @@
 import {
+  MowseProvider,
   __require
-} from "./chunk-3RG5ZIWI.js";
+} from "./chunk-MLDBKMLF.js";
 
 // src/index.ts
 import path from "path";
@@ -43,6 +44,7 @@ function withMowse(nextConfig = {}, options = {}) {
 }
 var index_default = withMowse;
 export {
+  MowseProvider,
   index_default as default,
   withMowse
 };

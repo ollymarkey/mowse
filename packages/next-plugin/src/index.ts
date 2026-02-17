@@ -1,6 +1,9 @@
 import type { NextConfig } from 'next';
 import path from 'path';
 
+// Re-export provider for easier imports
+export { MowseProvider } from './provider';
+
 export interface MowseNextPluginOptions {
   /**
    * Whether to enable the plugin

@@ -30,11 +30,32 @@ var __toCommonJS = (mod) => __copyProps(__defProp({}, "__esModule", { value: tru
 // src/index.ts
 var index_exports = {};
 __export(index_exports, {
+  MowseProvider: () => MowseProvider,
   default: () => index_default,
   withMowse: () => withMowse
 });
 module.exports = __toCommonJS(index_exports);
 var import_path = __toESM(require("path"), 1);
+
+// src/provider.tsx
+var import_react = require("react");
+var import_jsx_runtime = require("react/jsx-runtime");
+function MowseProvider({ children, enabled }) {
+  const [mounted, setMounted] = (0, import_react.useState)(false);
+  const isEnabled = enabled ?? process.env.NODE_ENV === "development";
+  (0, import_react.useEffect)(() => {
+    if (!isEnabled || mounted) return;
+    import("@mowse/overlay").then(() => {
+      setMounted(true);
+      console.log("[mowse] Overlay loaded");
+    }).catch((err) => {
+      console.error("[mowse] Failed to load overlay:", err);
+    });
+  }, [isEnabled, mounted]);
+  return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(import_jsx_runtime.Fragment, { children });
+}
+
+// src/index.ts
 function getPluginPath() {
   const possiblePaths = [
     // From node_modules (when installed as a package)
@@ -75,5 +96,6 @@ function withMowse(nextConfig = {}, options = {}) {
 var index_default = withMowse;
 // Annotate the CommonJS export names for ESM import in node:
 0 && (module.exports = {
+  MowseProvider,
   withMowse
 });
